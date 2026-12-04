@@ -1,31 +1,55 @@
+import Link from 'next/link';
 import type { KaryaContoh } from '@/lib/data-contoh';
+import { kelasCover } from '@/lib/cover-karya';
+import './karya.css';
 
 export function KartuKarya({ k }: { k: KaryaContoh }) {
+  const href = `/karya/${k.id}`;
   if (k.jenis === 'tulisan') {
     return (
       <article className="card">
-        <div className="pad qcard">
-          <span className="tagl">Tulisan</span>
-          <p className="quote">“{k.kutipan ?? k.judul}”</p>
-          <p className="muted">{k.judul} · {k.oleh}</p>
-        </div>
+        <Link href={href} className="karya-kartu" aria-label={`Baca tulisan: ${k.judul}`}>
+          {k.gambar ? (
+            <div className="kover kover-foto" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={k.gambar} alt="" loading="lazy" />
+              <span className="kover-jenis">Tulisan</span>
+            </div>
+          ) : (
+            <div className={`kover ${kelasCover(k.id)}`} aria-hidden="true">
+              <span className="kover-jenis">Tulisan</span>
+            </div>
+          )}
+          <div className="kk-isi">
+            <h3>{k.judul}</h3>
+            <p className="kk-kutip">{k.kutipan ?? ''}</p>
+            <p className="kk-meta">
+              {k.oleh}
+              {k.menitBaca ? ` · ${k.menitBaca} menit baca` : ''} · <span className="kk-baca">Baca →</span>
+            </p>
+          </div>
+        </Link>
       </article>
     );
   }
   return (
     <article className="card">
-      {k.gambar ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={k.gambar} alt={`Desain: ${k.judul}`} loading="lazy" style={{ width: '100%', display: 'block', aspectRatio: '4 / 3', objectFit: 'cover' }} />
-      ) : (
-        <div className={`ph ${k.warna}`}>
-          <b>Desain</b>
+      <Link href={href} className="karya-kartu" aria-label={`Lihat desain: ${k.judul}`}>
+        {k.gambar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={k.gambar} alt={`Desain: ${k.judul}`} loading="lazy" className="kk-gambar" />
+        ) : (
+          <div className={`kover ${kelasCover(k.id)}`} aria-hidden="true">
+            <span className="kover-jenis">Desain</span>
+          </div>
+        )}
+        <div className="kk-isi">
+          <h3>{k.judul}</h3>
+          <p className="kk-meta">
+            oleh {k.oleh} · <span className="kk-baca">Lihat →</span>
+          </p>
         </div>
-      )}
-      <div className="pad">
-        <h3>{k.judul}</h3>
-        <p className="muted">oleh {k.oleh}</p>
-      </div>
+      </Link>
     </article>
   );
 }

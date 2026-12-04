@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { KeteranganVerifikasi, Turnstile } from '@/components/publik/Turnstile';
 import { kirimKomentarPublik } from '@/fitur/komentar/actions';
+import { Umpan, bacaUmpan } from './Umpan';
 
 export function KomentarForm({ tulisanId }: { tulisanId: string }) {
   const [nama, setNama] = useState('');
@@ -16,7 +17,7 @@ export function KomentarForm({ tulisanId }: { tulisanId: string }) {
     e.preventDefault();
     setPesan('');
     startTransition(async () => {
-      const hasil = await kirimKomentarPublik(tulisanId, { nama, isi }, turnstile);
+      const hasil = await kirimKomentarPublik(tulisanId, { nama, isi, situs: bacaUmpan() }, turnstile);
       if (!hasil.ok) {
         setPesan(hasil.pesan);
         return;
@@ -37,6 +38,7 @@ export function KomentarForm({ tulisanId }: { tulisanId: string }) {
       <input id="nama-komentar" value={nama} onChange={(e) => setNama(e.target.value)} required />
       <label htmlFor="isi-komentar">Komentar</label>
       <textarea id="isi-komentar" rows={4} value={isi} onChange={(e) => setIsi(e.target.value)} required />
+      <Umpan />
       <Turnstile onToken={setTurnstile} />
       <KeteranganVerifikasi token={turnstile} sibuk={pending} />
       {pesan && <p role="alert" style={{ color: 'var(--red)' }}>{pesan}</p>}

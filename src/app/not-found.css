@@ -1,0 +1,7 @@
+.nf-angka { display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: 800; font-size: clamp(72px, 16vw, 140px); line-height: 1; letter-spacing: -.04em; color: var(--ink); margin-bottom: 18px; }
+.nf-cincin { width: .78em; height: .78em; border-radius: 50%; background: conic-gradient(var(--lime), var(--leaf), var(--deep, #2f6a2a), var(--lime)); -webkit-mask: radial-gradient(circle, transparent 38%, #000 39%); mask: radial-gradient(circle, transparent 38%, #000 39%); animation: nf-putar 6s linear infinite; }
+.nf-angka span:not(.nf-cincin) { animation: nf-goyang 2.8s ease-in-out infinite; display: inline-block; }
+.nf-angka span:last-child { animation-delay: .4s; }
+@keyframes nf-putar { to { transform: rotate(360deg); } }
+@keyframes nf-goyang { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .nf-cincin, .nf-angka span { animation: none !important; } }

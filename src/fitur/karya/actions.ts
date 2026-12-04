@@ -8,6 +8,9 @@ import { ambilIp, izinkan, kunciIp } from '@/lib/batas-laju';
 import { BACKEND_SIAP, PESAN_BELUM_TERSAMBUNG } from '@/lib/status-sistem';
 import { cekTurnstile } from '@/lib/turnstile';
 import { BATAS_BERKAS_KARYA, layananKirimKarya, type BerkasKirim, type HasilKirim } from './layanan';
+import { harusDibuang } from '@/lib/jebakan';
+import { after } from 'next/server';
+import { ambilTeksInput, kirimNotifikasi } from '@/lib/email';
 
 export type { HasilKirim };
 
@@ -34,6 +37,9 @@ export async function kirimKarya(formData: FormData): Promise<HasilKirim> {
     return { ok: false, pesan: 'Data formulir tidak terbaca. Muat ulang halaman lalu coba lagi.' };
   }
 
+  // Bot atau penyusup: pura-pura berhasil dengan kode palsu, tidak ada yang disimpan.
+  if (harusDibuang(ip, input)) return { ok: true, kode: buatKodeLacak() };
+
   let berkas: BerkasKirim | null = null;
   const berkasFile = formData.get('berkas');
   if (berkasFile instanceof File && berkasFile.size > 0) {
@@ -43,11 +49,19 @@ export async function kirimKarya(formData: FormData): Promise<HasilKirim> {
     berkas = { nama: berkasFile.name, mime: berkasFile.type, isi: Buffer.from(await berkasFile.arrayBuffer()) };
   }
 
-  return layananKirimKarya(input, { turnstile: String(formData.get('turnstile') ?? ''), ip, berkas }, {
+  const hasil = await layananKirimKarya(input, { turnstile: String(formData.get('turnstile') ?? ''), ip, berkas }, {
     db: dbTunggal(url),
     kunci: kunciDariEnv(kunciRaw),
     secretTurnstile: secret,
     cekTurnstile,
     buatKode: buatKodeLacak,
   });
+  if (hasil.ok) {
+    const kode = hasil.kode;
+    after(() => kirimNotifikasi({
+      subjek: 'Karya baru masuk',
+      baris: [`Kode lacak: ${kode}`, `Jenis: ${ambilTeksInput(input, 'jenis', 20)}`, `Judul: ${ambilTeksInput(input, 'judul', 150)}`, 'Tinjau di ruang redaksi > Karya masuk.'],
+    }));
+  }
+  return hasil;
 }

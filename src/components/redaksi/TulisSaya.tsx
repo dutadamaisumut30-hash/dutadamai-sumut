@@ -6,6 +6,7 @@ import { ajukanDrafAksi, buatDrafAksi, hapusDrafAksi, simpanDrafAksi } from '@/f
 import type { TulisanSaya } from '@/fitur/tulis/layanan';
 import { KOLOM } from '@/fitur/tulisan/papan';
 import { STATUS_TULISAN } from '@/fitur/tulisan/alur-status';
+import { kabarkan } from './Kabar';
 
 type Rubrik = { slug: string; nama: string };
 
@@ -56,6 +57,7 @@ function FormDraf({
       if (!s.ok) return selesai(false, s.pesan);
       const h = await ajukanDrafAksi(id);
       selesai(h.ok, h.ok ? 'Diajukan ke desain.' : h.pesan);
+      if (h.ok) kabarkan(`"${f.judul}" diajukan ke desain. Tim DKV sudah bisa mengambilnya.`);
     });
   }
 

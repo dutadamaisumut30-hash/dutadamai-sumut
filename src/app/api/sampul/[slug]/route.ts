@@ -12,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     if (!s) return new Response('Tidak ditemukan.', { status: 404 });
     const isi = await bacaBerkas(s.lokasi);
     return new Response(new Uint8Array(isi), {
-      headers: { 'Content-Type': s.jenisMime, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' },
+      headers: { 'Content-Type': s.jenisMime, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; sandbox" },
     });
   } catch {
     return new Response('Tidak ditemukan.', { status: 404 });

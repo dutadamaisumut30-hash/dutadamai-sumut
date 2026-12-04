@@ -9,6 +9,7 @@ import { catatAudit } from '@/lib/audit';
 import { bolehAksi, type Peran } from '@/lib/izin';
 import { ambilCatatanRevisi, ubahStatus } from '@/fitur/tulisan/layanan';
 import type { StatusTulisan } from '@/fitur/tulisan/alur-status';
+import { tanpaTag } from '@/lib/bersih-teks';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = PgDatabase<any, any, any>;
@@ -16,9 +17,9 @@ type Db = PgDatabase<any, any, any>;
 export const ISI_MINIMAL_AJUKAN = 100;
 
 export const skemaDraf = z.object({
-  judul: z.string().trim().min(5, 'Judul minimal 5 karakter.').max(120, 'Judul maksimal 120 karakter.'),
+  judul: tanpaTag(z.string().trim().min(5, 'Judul minimal 5 karakter.').max(120, 'Judul maksimal 120 karakter.')),
   rubrikSlug: z.string().trim().min(1, 'Pilih rubrik.'),
-  isi: z.string().max(20000, 'Isi maksimal 20.000 karakter.'),
+  isi: tanpaTag(z.string().max(20000, 'Isi maksimal 20.000 karakter.')),
   tenggat: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal tenggat tidak valid.').optional(),
 });
 

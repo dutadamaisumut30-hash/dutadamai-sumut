@@ -1,0 +1,17 @@
+/* Gerak ruang redaksi: halaman naik dari bawah, ubin muncul berurutan, angka menghitung. */
+.rd-halaman { animation: rd-masuk .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+@keyframes rd-masuk { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+.papan-ringkas > .card, .stat-grid > .card { animation: rd-ubin .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+.papan-ringkas > .card:nth-child(1), .stat-grid > .card:nth-child(1) { animation-delay: .08s; }
+.papan-ringkas > .card:nth-child(2), .stat-grid > .card:nth-child(2) { animation-delay: .15s; }
+.papan-ringkas > .card:nth-child(3), .stat-grid > .card:nth-child(3) { animation-delay: .22s; }
+.papan-ringkas > .card:nth-child(4), .stat-grid > .card:nth-child(4) { animation-delay: .29s; }
+.papan-ringkas > .card:nth-child(5), .stat-grid > .card:nth-child(5) { animation-delay: .36s; }
+.papan-ringkas > .card:nth-child(n+6), .stat-grid > .card:nth-child(n+6) { animation-delay: .43s; }
+@keyframes rd-ubin { from { opacity: 0; transform: translateY(28px) scale(.97); } to { opacity: 1; transform: none; } }
+.papan-ringkas > .card, .stat-grid > .card { transition: transform .25s cubic-bezier(.2, .7, .2, 1), border-color .25s, box-shadow .25s; }
+@media (hover: hover) { .papan-ringkas > .card:hover, .stat-grid > .card:hover { transform: translateY(-4px); border-color: var(--lime); box-shadow: 0 14px 24px -16px color-mix(in srgb, var(--ink) 45%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .rd-halaman, .papan-ringkas > .card, .stat-grid > .card { animation: none; transition: none; } }
+.kabar { position: fixed; left: 50%; bottom: 22px; z-index: 40; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--ink); background: color-mix(in srgb, var(--surface) 78%, transparent); border: 1px solid var(--lime); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--ink) 50%, transparent); transition: opacity .3s, transform .4s cubic-bezier(.16, 1, .3, 1); }
+.kabar.tampil { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .kabar { transition: none; } }

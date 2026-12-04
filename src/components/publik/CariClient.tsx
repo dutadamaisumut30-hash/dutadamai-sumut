@@ -34,7 +34,7 @@ export function CariClient({ tulisan, rubrik }: { tulisan: TulisanPublik[]; rubr
         <p className="muted">Belum ada tulisan tentang itu. Coba kata lain?</p>
       ) : (
         hasil.map((t) => (
-          <article key={t.slug} className="card pad" style={{ marginTop: 12 }}>
+          <article key={t.slug} className="card pad muncul" style={{ marginTop: 12 }}>
             <div className={'baris-tulisan' + (t.sampul ? '' : ' tanpa-gambar')}>
               {t.sampul && (
                 <Link href={`/berita/${t.slug}`} className="baris-thumb" aria-hidden tabIndex={-1}>

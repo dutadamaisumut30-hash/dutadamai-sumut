@@ -264,3 +264,6 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 .masuk-uji { margin-top: 14px; padding: 12px; border: 1px dashed var(--warn-ink); border-radius: 12px; background: var(--warn); color: var(--warn-ink); }
 .masuk-uji p { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
 .masuk-uji div { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Kolom umpan bot: di luar layar, bukan display:none (bot pintar melewati display:none). */
+.umpan { position: absolute !important; left: -10000px !important; top: auto; width: 1px; height: 1px; overflow: hidden; }

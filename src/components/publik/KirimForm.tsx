@@ -6,6 +6,7 @@ import { kirimKarya } from '@/fitur/karya/actions';
 import { pesanBerkasTerlaluBesar } from '@/fitur/karya/kirim';
 import { BACKEND_SIAP, PESAN_BELUM_TERSAMBUNG } from '@/lib/status-sistem';
 import { KeteranganVerifikasi, Turnstile } from './Turnstile';
+import { Umpan, bacaUmpan } from './Umpan';
 
 type Jenis = 'tulisan' | 'desain';
 type BerkasInfo = { nama: string; tipe: string; ukuranByte: number };
@@ -62,6 +63,7 @@ export function KirimForm() {
         tampilkanIdentitas,
         sekolah: tampilkanIdentitas ? sekolah : undefined,
         namaLengkap: tampilkanIdentitas ? namaLengkap : undefined,
+        situs: bacaUmpan(),
       };
       const fd = new FormData();
       fd.set('data', JSON.stringify(data));
@@ -125,6 +127,9 @@ export function KirimForm() {
               />
               {berkasPesan && <div className="err">{berkasPesan}</div>}
               <p className="muted">Berkas dikirim bersama formulir saat kamu menekan Kirim karya.</p>
+              <label htmlFor="cerita">Cerita di balik desain (opsional)</label>
+              <textarea id="cerita" rows={5} value={isi} onChange={(e) => setIsi(e.target.value)} maxLength={2000} placeholder="Apa pesan atau filosofinya? Kenapa warna dan gambar ini? Pakai aplikasi apa? Tulis singkat saja." />
+              <p className="muted">{isi.length}/2000. Ceritamu ikut tampil di halaman karya kalau lolos seleksi.</p>
             </>
           )}
           <div className="err">{err}</div>
@@ -169,6 +174,7 @@ export function KirimForm() {
           )}
 
           {!BACKEND_SIAP && <div className="warn">{PESAN_BELUM_TERSAMBUNG}</div>}
+          <Umpan />
           <Turnstile onToken={setTurnstile} />
       <KeteranganVerifikasi token={turnstile} sibuk={pending} />
           <div className="err">{err}</div>

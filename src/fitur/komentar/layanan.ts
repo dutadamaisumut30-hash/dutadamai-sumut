@@ -6,13 +6,14 @@ import { komentar, rubrik, tulisan } from '@/lib/db/schema';
 import { catatAudit } from '@/lib/audit';
 import type { Peran } from '@/lib/izin';
 import { pindahKomentar, type StatusKomentar } from '@/fitur/moderasi/komentar';
+import { tanpaTag } from '@/lib/bersih-teks';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = PgDatabase<any, any, any>;
 
 export const skemaKomentar = z.object({
-  nama: z.string().trim().min(2, 'Nama minimal 2 karakter.').max(60, 'Nama maksimal 60 karakter.'),
-  isi: z.string().trim().min(5, 'Komentar minimal 5 karakter.').max(1000, 'Komentar maksimal 1000 karakter.'),
+  nama: tanpaTag(z.string().trim().min(2, 'Nama minimal 2 karakter.').max(60, 'Nama maksimal 60 karakter.')),
+  isi: tanpaTag(z.string().trim().min(5, 'Komentar minimal 5 karakter.').max(1000, 'Komentar maksimal 1000 karakter.')),
 });
 
 export interface TulisanTerbit {

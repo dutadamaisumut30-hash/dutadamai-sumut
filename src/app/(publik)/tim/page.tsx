@@ -3,6 +3,7 @@ import { ambilAnggotaTampil } from '@/fitur/tim/layanan';
 import { dbTunggal } from '@/lib/db/tunggal';
 import { urlDbWajib } from '@/lib/db/url';
 import './tim.css';
+import { JudulKata } from '@/components/publik/JudulKata';
 
 export const metadata = { title: 'Tim' };
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,7 @@ export default async function HalamanTim() {
     <section>
       <div className="tim-hero">
         <div className="kicker">Di balik website</div>
-        <h1>Tim</h1>
+        <JudulKata teks="Tim" />
         <p className="muted">Empat divisi, satu redaksi. Hanya anggota yang setuju yang profilnya tampil.</p>
         <ul className="tim-chip" aria-label="Divisi">
           {kelompok.map((k) => (

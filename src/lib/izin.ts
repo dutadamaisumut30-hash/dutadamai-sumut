@@ -18,6 +18,7 @@ export const AKSI = [
   'kelola_rubrik',
   'lihat_statistik',
   'kelola_tim',
+  'kelola_situs',
 ] as const;
 export type Aksi = (typeof AKSI)[number];
 
@@ -40,6 +41,8 @@ const MATRIKS: Record<Aksi, Record<Peran, boolean>> = {
   kelola_rubrik: HANYA_TIM_EDITOR,
   lihat_statistik: { publik: false, blogger: true, dkv: true, editor: true, admin: true },
   kelola_tim: { publik: false, blogger: false, dkv: false, editor: false, admin: true },
+  // Isi situs (teks halaman, menu, footer) hanya Admin.
+  kelola_situs: { publik: false, blogger: false, dkv: false, editor: false, admin: true },
 };
 
 export function bolehAksi(peran: Peran, aksi: Aksi): boolean {

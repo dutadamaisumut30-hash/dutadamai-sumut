@@ -13,7 +13,7 @@ Singkatan di bawah: `DC` = `docker compose --env-file docker/produksi.env -f doc
 6. Buat admin pertama (kata sandi minimal 12 karakter):
    `DC run --rm -e AKUN_KATA_SANDI='...' migrasi pnpm exec tsx scripts/buat-akun.ts email@domain "Nama" admin`
    Setelah login, langsung aktifkan 2FA di /akun/keamanan.
-7. Isi rubrik dan anggota tim awal: `DC run --rm migrasi pnpm exec tsx scripts/seed-papan.ts` (hanya jika tabelnya masih kosong).
+7. Isi rubrik dan anggota tim awal: `DC run --rm migrasi pnpm exec tsx scripts/seed-papan.ts --rubrik-saja` (hanya rubrik; JANGAN jalankan tanpa `--rubrik-saja` di produksi karena memasukkan tulisan dan tim contoh).
 8. Pasang backup harian: `crontab -e`, tambahkan
    `15 2 * * * /opt/dutadamai-sumut/docker/backup.sh >> /var/log/dutadamai-backup.log 2>&1`
 9. Pasang penghapusan kontak otomatis (ADR 005, wajib sebelum pilot). Tambahkan di crontab yang sama:
@@ -73,3 +73,11 @@ Backup tersimpan di VPS yang sama. Salin berkala ke tempat lain (komputer pembin
 - `NEXT_PUBLIC_SITE_URL` dan `BETTER_AUTH_URL` memakai https dan domain asli. Cek `https://domain/sitemap.xml`, `/robots.txt`, dan `/feed.xml`.
 - Cek header: `curl -sI https://domain | grep -i "content-security-policy\|strict-transport"`. Lalu buka beranda, login, kirim komentar (Turnstile), dan unggah cover untuk memastikan CSP tidak memblokir apa pun.
 - Backup dan penghapusan kontak sudah ada di crontab, dan log hari pertama sudah dicek.
+- Data uji sudah dikosongkan: `npx tsx --env-file=.env scripts/kosongkan-data.ts` (cek), lalu tambahkan `--hapus --yakin`. Rubrik dan akun nyata dipertahankan; `--tim` ikut mengosongkan daftar anggota di /tim.
+- Jebakan bot aktif: alamat seperti `/wp-admin`, `/.env`, `/phpmyadmin` menampilkan halaman palsu dan menandai IP penyusup 30 menit (kiriman formulirnya dibuang diam-diam). `/admin` dan `/login` diarahkan ke `/masuk`. Di log server terlihat sebagai `[jebakan] ...`.
+- Caddy harus berada di depan aplikasi (bukan port 3000 dibuka langsung), supaya IP pengunjung di `X-Forwarded-For` tidak bisa dipalsukan untuk batas laju dan jebakan.
+
+## Peringatan: jangan mengganti BETTER_AUTH_SECRET setelah ada akun dengan 2FA
+
+Kunci rahasia 2FA setiap akun dienkripsi dengan `BETTER_AUTH_SECRET`. Jika nilainya diganti, semua kode 2FA ditolak (log server: `invalid tag`).
+Simpan salinan nilainya di password manager bersama. Jika terlanjur berubah, reset 2FA tiap akun dengan `scripts/reset-2fa.ts <email>`, lalu akun mengaktifkan 2FA lagi di /akun/keamanan.

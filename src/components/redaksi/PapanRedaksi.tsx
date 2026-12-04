@@ -6,6 +6,7 @@ import { STATUS_TULISAN, type StatusTulisan } from '@/fitur/tulisan/alur-status'
 import { gantiStatus } from '@/fitur/tulisan/actions';
 import type { ItemPapanDb } from '@/fitur/tulisan/layanan';
 import { adalahMundur, formatTanggalPendek, KOLOM, labelTelat } from '@/fitur/tulisan/papan';
+import { AngkaHitung } from './AngkaHitung';
 
 
 // Penanggung bisa tersimpan sebagai nama lengkap atau inisial. Selalu tampilkan maksimal dua huruf.
@@ -85,11 +86,11 @@ export function PapanRedaksi({ awal, hariIni }: { awal: ItemPapanDb[]; hariIni: 
         <span className="muted">Draf baru dibuat di Tulisanku, lalu otomatis muncul di kolom Draf papan ini.</span>
       </p>
       <div className="papan-ringkas">
-        <div className="card pad"><div className="muted">Sedang dikerjakan</div><h2>{sedangDikerjakan}</h2></div>
-        <div className="card pad"><div className="muted">Terbit</div><h2>{terbit}</h2></div>
+        <div className="card pad"><div className="muted">Sedang dikerjakan</div><h2><AngkaHitung nilai={sedangDikerjakan} /></h2></div>
+        <div className="card pad"><div className="muted">Terbit</div><h2><AngkaHitung nilai={terbit} /></h2></div>
         <div className="card pad" style={{ borderColor: 'var(--red)' }}>
           <div className="muted">Tiket telat</div>
-          <h2 style={{ color: 'var(--red)' }}>{telat}</h2>
+          <h2 style={{ color: 'var(--red)' }}><AngkaHitung nilai={telat} /></h2>
         </div>
       </div>
 

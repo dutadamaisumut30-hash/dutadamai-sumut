@@ -1,37 +1,16 @@
 import Link from 'next/link';
+import type { KontenSitus } from '@/fitur/situs/konten';
 
-const RUBRIK = [
-  { href: '/rubrik/cerita-sumut', label: 'Cerita Sumut' },
-  { href: '/rubrik/opini-pelajar', label: 'Opini Pelajar' },
-  { href: '/rubrik/profil-duta', label: 'Profil Duta' },
-  { href: '/rubrik/tips-skill', label: 'Tips Skill' },
-  { href: '/rubrik/di-balik-layar', label: 'Di Balik Layar' },
-];
+type Tautan = { label: string; href: string };
 
-const WEBSITE = [
-  { href: '/tentang', label: 'Tentang' },
-  { href: '/tim', label: 'Tim' },
-  { href: '/karya', label: 'Karya Pelajar' },
-  { href: '/kirim-karya', label: 'Kirim Karya' },
-];
-
-const BANTUAN = [
-  { href: '/kotak-saran', label: 'Kotak Saran' },
-  { href: '/pedoman-komentar', label: 'Pedoman komentar' },
-  { href: '/kebijakan-privasi', label: 'Kebijakan privasi' },
-  { href: '/lapor', label: 'Lapor konten' },
-  { href: '/kontak', label: 'Kontak' },
-  { href: '/masuk', label: 'Masuk tim' },
-];
-
-function Kolom({ judul, items }: { judul: string; items: { href: string; label: string }[] }) {
+function Kolom({ judul, tautan }: { judul: string; tautan: Tautan[] }) {
   return (
     <div>
       <p className="fjudul">{judul}</p>
       <ul className="flist">
-        {items.map((item) => (
-          <li key={item.href}>
-            <Link href={item.href}>{item.label}</Link>
+        {tautan.map((t) => (
+          <li key={t.href + t.label}>
+            <Link href={t.href}>{t.label}</Link>
           </li>
         ))}
       </ul>
@@ -39,26 +18,25 @@ function Kolom({ judul, items }: { judul: string; items: { href: string; label: 
   );
 }
 
-export function Footer() {
+export function Footer({ footer }: { footer: KontenSitus['footer'] }) {
   return (
     <footer className="site-footer">
       <div className="wrap fkisi">
         <div className="fmerek">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo/logo-dutadamai-sumut.png" alt="DutaDamai Sumut" width={128} height={55} className="flogo" />
-          <p>
-            DutaDamai Sumut adalah portal berita Duta Damai Sumatera Utara: kabar baik dan karya anak muda Sumut, dari gerakan melawan radikalisme dan terorisme lewat konten positif.
-          </p>
+          <p>{footer.merek}</p>
         </div>
-        <Kolom judul="Rubrik" items={RUBRIK} />
-        <Kolom judul="Website" items={WEBSITE} />
-        <Kolom judul="Bantuan" items={BANTUAN} />
+        {footer.kolom.map((k) => (
+          <Kolom key={k.judul + k.tautan.length} judul={k.judul} tautan={k.tautan} />
+        ))}
       </div>
       <div className="wrap fbawah">
-        <p>© 2026 Duta Damai Sumatera Utara</p>
+        <p>{footer.hak}</p>
         <nav aria-label="Tautan hukum">
-          <Link href="/kebijakan-privasi">Kebijakan privasi</Link>
-          <Link href="/kontak">Kontak</Link>
+          {footer.tautanHukum.map((t) => (
+            <Link key={t.href + t.label} href={t.href}>{t.label}</Link>
+          ))}
         </nav>
       </div>
     </footer>

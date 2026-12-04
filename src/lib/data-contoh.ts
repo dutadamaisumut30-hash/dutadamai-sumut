@@ -29,6 +29,9 @@ export interface KaryaContoh {
   oleh: string;
   kutipan?: string;
   gambar?: string;
+  /** Cerita di balik desain (opsional, diisi pengirim). */
+  cerita?: string;
+  menitBaca?: number;
   warna: 'ph-warm' | 'ph-blue' | 'ph-rose' | '';
 }
 

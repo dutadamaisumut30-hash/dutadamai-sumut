@@ -20,12 +20,19 @@ const RUBRIK_SEED = [
   { slug: 'di-balik-layar', nama: 'Di Balik Layar' },
 ];
 
+// Produksi: jalankan dengan --rubrik-saja agar tulisan dan anggota tim contoh TIDAK ikut masuk.
+const rubrikSaja = process.argv.includes('--rubrik-saja');
+
 const jalankan = async () => {
   const db = buatDb(url);
   await db
     .insert(rubrik)
     .values(RUBRIK_SEED.map((r) => ({ ...r, deskripsi: RUBRIK.find((x) => x.slug === r.slug)?.deskripsi ?? `Rubrik ${r.nama}` })))
     .onConflictDoNothing();
+  if (rubrikSaja) {
+    console.log('Rubrik sudah dimasukkan (tanpa data contoh).');
+    return;
+  }
   const slugDari = Object.fromEntries(RUBRIK_SEED.map((r) => [r.nama, r.slug]));
   await db
     .insert(tulisan)

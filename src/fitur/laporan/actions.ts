@@ -6,6 +6,9 @@ import { gerbangAksi } from '@/lib/gerbang-aksi';
 import { ambilIp, izinkan, kunciIp } from '@/lib/batas-laju';
 import { cekTurnstile } from '@/lib/turnstile';
 import { ambilLaporan, layananKirimLaporan, tandaiLaporanDitangani, type HasilLaporan, type LaporanDb } from './layanan';
+import { harusDibuang } from '@/lib/jebakan';
+import { after } from 'next/server';
+import { ambilTeksInput, kirimNotifikasi } from '@/lib/email';
 
 const PESAN_TOLAK = 'Laporan konten hanya bisa dilihat Editor dan Admin.';
 
@@ -15,10 +18,18 @@ export async function kirimLaporan(input: unknown, turnstile = ''): Promise<Hasi
   if (!url || !secret) return { ok: false, pesan: 'Server belum dikonfigurasi. Hubungi tim IT.' };
 
   const ip = await ambilIp();
+  if (harusDibuang(ip, input)) return { ok: true };
   if (!izinkan(kunciIp(ip, 'kirim_laporan'), 10, 10 * 60_000)) {
     return { ok: false, pesan: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' };
   }
-  return layananKirimLaporan(input, { turnstile, ip }, { db: dbTunggal(url), secretTurnstile: secret, cekTurnstile });
+  const hasil = await layananKirimLaporan(input, { turnstile, ip }, { db: dbTunggal(url), secretTurnstile: secret, cekTurnstile });
+  if (hasil.ok) {
+    after(() => kirimNotifikasi({
+      subjek: 'Laporan konten baru',
+      baris: [`Alasan: ${ambilTeksInput(input, 'alasan', 80)}`, 'Tinjau di ruang redaksi > Laporan konten.'],
+    }));
+  }
+  return hasil;
 }
 
 export async function muatLaporan(): Promise<LaporanDb[]> {

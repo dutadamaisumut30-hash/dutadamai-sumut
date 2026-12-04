@@ -7,6 +7,7 @@ import { STATUS_TULISAN } from '@/fitur/tulisan/alur-status';
 import { berandaRedaksi } from '@/lib/sesi';
 import type { Peran } from '@/lib/izin';
 import '../papan.css';
+import { AngkaHitung } from '@/components/redaksi/AngkaHitung';
 
 export const metadata = { title: 'Statistik · Redaksi', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -37,7 +38,7 @@ export default async function HalamanStatistik() {
           <div className="stat-grid">
             {STATUS_TULISAN.map((k) => (
               <div key={k} className="card pad stat-ubin">
-                <div className="stat-angka">{s.tulisan[k]}</div>
+                <div className="stat-angka"><AngkaHitung nilai={Number(s.tulisan[k])} /></div>
                 <div className="tagl">{KOLOM[k].nomor} · {KOLOM[k].judul}</div>
               </div>
             ))}
@@ -55,7 +56,7 @@ export default async function HalamanStatistik() {
                   ['Karya terbit', s.masuk.karyaTerbit, '/redaksi/karya-masuk'],
                 ].map(([label, n, href]) => (
                   <Link key={String(label)} href={String(href)} className="card pad stat-ubin stat-tautan">
-                    <div className="stat-angka">{n}</div>
+                    <div className="stat-angka"><AngkaHitung nilai={Number(n)} /></div>
                     <div className="tagl">{label}</div>
                   </Link>
                 ))}

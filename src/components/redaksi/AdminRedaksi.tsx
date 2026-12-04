@@ -3,6 +3,7 @@
 import { AKSI, bolehAksi, PERAN, type Peran } from '@/lib/izin';
 import { STATUS_TULISAN, type StatusTulisan } from '@/fitur/tulisan/alur-status';
 import { KOLOM } from '@/fitur/tulisan/papan';
+import { AngkaHitung } from '@/components/redaksi/AngkaHitung';
 
 const NAMA_PERAN: Record<Peran, string> = { publik: 'Publik', blogger: 'Blogger', dkv: 'DKV', editor: 'Editor', admin: 'Admin' };
 
@@ -16,7 +17,7 @@ export function AdminRedaksi({ jumlah }: { jumlah: Record<StatusTulisan, number>
           {STATUS_TULISAN.map((s) => (
             <div key={s} className="card pad">
               <div className="muted">{KOLOM[s].judul}</div>
-              <h2>{jumlah[s]}</h2>
+              <h2><AngkaHitung nilai={jumlah[s]} /></h2>
             </div>
           ))}
         </div>

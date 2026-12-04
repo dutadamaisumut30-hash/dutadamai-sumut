@@ -3,6 +3,7 @@ import { ambilRubrik } from '@/fitur/rubrik/layanan';
 import { ambilTulisanTerbit } from '@/fitur/publik/layanan';
 import { dbTunggal } from '@/lib/db/tunggal';
 import { urlDbWajib } from '@/lib/db/url';
+import { JudulKata } from '@/components/publik/JudulKata';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export default async function Beranda() {
         <section className="hero">
           <div>
             <span className="kicker">Kabar baik dari Sumut</span>
-            <h1>{utama.judul}</h1>
+            <JudulKata teks={utama.judul} />
             <p className="muted">{utama.ringkasan}</p>
             <Link href={`/berita/${utama.slug}`} className="btn">Baca tulisan</Link>
           </div>

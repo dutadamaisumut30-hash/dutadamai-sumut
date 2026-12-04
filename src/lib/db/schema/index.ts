@@ -2,7 +2,7 @@
 // (tests/unit/skema-db.test.ts), supaya drizzle-kit bisa dijalankan tanpa alias '@/'.
 import { sql } from 'drizzle-orm';
 import {
-  boolean, date, index, integer, pgEnum, pgTable, text, timestamp, uuid,
+  boolean, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid,
 } from 'drizzle-orm/pg-core';
 
 export const PERAN_TIM = ['blogger', 'dkv', 'editor', 'admin'] as const;
@@ -61,7 +61,7 @@ export const karya = pgTable('karya', {
   kodeLacak: text('kode_lacak').notNull().unique(),
   jenis: jenisKaryaEnum('jenis').notNull(),
   judul: text('judul').notNull(),
-  /** Isi tulisan. Kosong untuk desain. */
+  /** Isi tulisan. Untuk desain: cerita atau filosofi di balik desain (opsional, maks. 2000 karakter). */
   isi: text('isi'),
   oleh: text('oleh').notNull(),
   tahap: tahapKaryaEnum('tahap').notNull().default('formulir'),
@@ -115,6 +115,14 @@ export const logAudit = pgTable('log_audit', {
   objekId: text('objek_id'),
   catatan: text('catatan'),
   pada: timestamp('pada', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Isi situs yang bisa diubah Admin (teks halaman, menu, footer). Satu baris per bagian; nilai bawaan ada di kode. */
+export const kontenSitus = pgTable('konten_situs', {
+  kunci: text('kunci').primaryKey(),
+  isi: jsonb('isi').notNull(),
+  diperbarui: timestamp('diperbarui', { withTimezone: true }).notNull().defaultNow(),
+  diperbaruiOleh: text('diperbarui_oleh'),
 });
 
 /** Berkas desain yang diunggah DKV (kartu, cover) untuk tulisan. Isi berkas disimpan di folder penyimpanan, bukan di database. */

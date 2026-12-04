@@ -1,24 +1,30 @@
 import Link from 'next/link';
+import { JudulKata } from '@/components/publik/JudulKata';
+import { muatKontenSitus } from '@/fitur/situs/publik';
 
 export const metadata = { title: 'Tentang' };
 
-export default function HalamanTentang() {
+export default async function HalamanTentang() {
+  const { tentang: t } = await muatKontenSitus();
   return (
     <section>
-      <div className="kicker">Tentang kami</div>
-      <h1>Melawan kebencian dengan cerita baik</h1>
-      <p style={{ fontSize: 18, maxWidth: 720 }}>
-        DutaDamai Sumut adalah portal berita Duta Damai Sumatera Utara. Kami menulis, mendesain, dan membangun sendiri ruang untuk kabar baik dan karya anak muda Sumut.
-      </p>
+      <div className="kicker">{t.kicker}</div>
+      <JudulKata teks={t.judul} />
+      <p style={{ fontSize: 18, maxWidth: 720 }}>{t.lead}</p>
       <div className="grid3" style={{ marginTop: 20 }}>
-        <div className="card pad"><h3>Menceritakan keberagaman Sumut</h3><p className="muted">Kisah nyata hidup berdampingan, dari kampung sampai sekolah.</p></div>
-        <div className="card pad"><h3>Literasi digital yang praktis</h3><p className="muted">Cara mengenali hoaks dan ujaran kebencian sebelum ikut menyebarkannya.</p></div>
-        <div className="card pad"><h3>Panggung untuk suara pelajar</h3><p className="muted">Pelajar bisa mengirim tulisan dan desain tanpa akun.</p></div>
+        {t.kartu.map((k) => (
+          <div key={k.judul} className="card pad">
+            <h3>{k.judul}</h3>
+            <p className="muted">{k.teks}</p>
+          </div>
+        ))}
       </div>
-      <p style={{ marginTop: 20 }}>
-        Misi kami: anti radikalisme dan terorisme lewat konten positif. <Link href="/kotak-saran">Kotak Saran</Link> · <Link href="/pedoman-komentar">Pedoman komentar</Link> · <Link href="/kontak">Kontak</Link>
-      </p>
-      <p className="muted">Profil lengkap Duta Damai Sumut, termasuk sejarah dan pembina, sedang disiapkan bersama pembina.</p>
+      {t.misi && (
+        <p style={{ marginTop: 20 }}>
+          {t.misi} <Link href="/kotak-saran">Kotak Saran</Link> · <Link href="/pedoman-komentar">Pedoman komentar</Link> · <Link href="/kontak">Kontak</Link>
+        </p>
+      )}
+      {t.catatan && <p className="muted">{t.catatan}</p>}
     </section>
   );
 }

@@ -108,8 +108,46 @@ export async function ambilKaryaTerbit(db: Db): Promise<KaryaContoh[]> {
       judul: b.judul,
       oleh: b.oleh,
       kutipan: b.jenis === 'tulisan' && b.isi ? ringkas(paragraf(b.isi)[0] ?? b.isi, 140) : undefined,
+      menitBaca: b.jenis === 'tulisan' && b.isi ? Math.max(1, Math.round(b.isi.split(/\s+/).length / 200)) : undefined,
       gambar: g ? `/api/karya-berkas/${g.id}` : undefined,
       warna: WARNA[i % WARNA.length],
     };
   });
+}
+
+
+export interface KaryaDetail {
+  id: string;
+  jenis: 'tulisan' | 'desain';
+  judul: string;
+  oleh: string;
+  paragraf: string[];
+  gambar?: string;
+  menitBaca: number;
+  tanggalTampil: string;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Satu karya yang sudah terbit. Kontak pengirim tidak pernah ikut diambil. */
+export async function ambilKaryaDetail(db: Db, id: string): Promise<KaryaDetail | null> {
+  if (!UUID.test(id)) return null;
+  const [b] = await db
+    .select({ id: karya.id, jenis: karya.jenis, judul: karya.judul, oleh: karya.oleh, isi: karya.isi, dibuatPada: karya.dibuatPada })
+    .from(karya)
+    .where(and(eq(karya.id, id), eq(karya.tahap, 'terbit')))
+    .limit(1);
+  if (!b) return null;
+  const [g] = await db.select({ id: berkas.id }).from(berkas).where(eq(berkas.karyaId, id)).limit(1);
+  const par = b.isi ? paragraf(b.isi) : [];
+  return {
+    id: b.id,
+    jenis: b.jenis as 'tulisan' | 'desain',
+    judul: b.judul,
+    oleh: b.oleh,
+    paragraf: par,
+    gambar: g ? `/api/karya-berkas/${g.id}` : undefined,
+    menitBaca: Math.max(1, Math.round((b.isi ?? '').split(/\s+/).length / 200)),
+    tanggalTampil: tanggal(b.dibuatPada),
+  };
 }

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import type { TahapKarya } from '@/fitur/karya/alur-seleksi';
-import { bacaKontakKaryaAksi, gantiTahapKaryaAksi } from '@/fitur/karya/actions-seleksi';
+import { bacaKontakKaryaAksi, gantiTahapKaryaAksi, unggahCoverKaryaAksi } from '@/fitur/karya/actions-seleksi';
 import type { KaryaMasukDb } from '@/fitur/karya/seleksi';
 
 const LABEL: Record<TahapKarya, string> = {
@@ -25,6 +25,18 @@ export function KaryaMasuk({ awal }: { awal: KaryaMasukDb[] }) {
       const h = await bacaKontakKaryaAksi(id);
       if (!h.ok) return setPesan(h.alasan);
       setKontak((k) => ({ ...k, [id]: [h.kontak, h.namaLengkap, h.sekolah].filter(Boolean).join(' · ') }));
+    });
+  }
+
+  function unggahCover(id: string, file: File | undefined) {
+    if (!file) return;
+    mulai(async () => {
+      const fd = new FormData();
+      fd.set('karyaId', id);
+      fd.set('berkas', file);
+      const h = await unggahCoverKaryaAksi(fd);
+      setPesan(h.ok ? 'Cover tersimpan. Cover lama (kalau ada) diganti.' : h.pesan);
+      if (h.ok) router.refresh();
     });
   }
 
@@ -54,7 +66,7 @@ export function KaryaMasuk({ awal }: { awal: KaryaMasukDb[] }) {
 
             {i.isi && (
               <details style={{ marginTop: 8 }}>
-                <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Baca isi karya</summary>
+                <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{i.jenis === 'desain' ? 'Baca cerita di balik desain' : 'Baca isi karya'}</summary>
                 {i.isi.split(/\n\s*\n/).map((p, n) => <p key={n} style={{ margin: '8px 0', whiteSpace: 'pre-line' }}>{p}</p>)}
               </details>
             )}
@@ -67,9 +79,19 @@ export function KaryaMasuk({ awal }: { awal: KaryaMasukDb[] }) {
               </p>
             )}
 
+            {i.jenis === 'tulisan' && (
+              <div style={{ marginTop: 10 }}>
+                <label htmlFor={`cover-${i.id}`}><strong>Cover tulisan</strong> (JPG atau PNG, maks. 5 MB)</label>
+                <input id={`cover-${i.id}`} type="file" accept=".jpg,.jpeg,.png" disabled={sibuk} onChange={(e) => { unggahCover(i.id, e.target.files?.[0]); e.target.value = ''; }} />
+                <p className="muted" style={{ margin: '4px 0 0' }}>
+                  {i.berkas.length > 0 ? 'Sudah ada cover. Unggah lagi untuk menggantinya.' : 'Belum ada cover, jadi kartu memakai cover warna otomatis. Rasio 16:10 paling pas.'}
+                </p>
+              </div>
+            )}
+
             {i.berkas.length > 0 && (
               <div style={{ marginTop: 8 }}>
-                <strong>Berkas desain</strong>
+                <strong>{i.jenis === 'tulisan' ? 'Cover' : 'Berkas desain'}</strong>
                 <ul style={{ paddingLeft: 18 }}>
                   {i.berkas.map((b) => (
                     <li key={b.id}>

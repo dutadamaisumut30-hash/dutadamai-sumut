@@ -6,6 +6,7 @@ import { ALASAN_LAPORAN, laporan } from '@/lib/db/schema';
 import { catatAudit } from '@/lib/audit';
 import { bolehAksi, type Peran } from '@/lib/izin';
 import type { CekTurnstile } from '@/lib/turnstile';
+import { tanpaTag } from '@/lib/bersih-teks';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = PgDatabase<any, any, any>;
@@ -13,8 +14,8 @@ type Db = PgDatabase<any, any, any>;
 export const skemaLaporan = z
   .object({
     alasan: z.enum(ALASAN_LAPORAN),
-    catatan: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter.').optional().default(''),
-    alamat: z.string().trim().max(300, 'Alamat maksimal 300 karakter.').optional().default(''),
+    catatan: tanpaTag(z.string().trim().max(1000, 'Catatan maksimal 1000 karakter.').optional().default('')),
+    alamat: tanpaTag(z.string().trim().max(300, 'Alamat maksimal 300 karakter.').optional().default('')),
   })
   .refine((d) => d.alasan !== 'Lainnya' || d.catatan.length >= 10, {
     message: 'Jelaskan laporanmu di catatan (minimal 10 karakter).',

@@ -5,6 +5,7 @@ import { KomentarForm } from '@/components/publik/KomentarForm';
 import { ambilSampul } from '@/fitur/berkas/layanan';
 import { ambilKomentarTampil, ambilTerbit } from '@/fitur/komentar/layanan';
 import { dbTunggal } from '@/lib/db/tunggal';
+import { JudulKata } from '@/components/publik/JudulKata';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,7 +42,7 @@ export default async function HalamanBerita({ params }: Props) {
   return (
     <section style={{ maxWidth: 720, margin: '0 auto' }}>
       <div className="tagl">{tulisan.rubrik}</div>
-      <h1>{tulisan.judul}</h1>
+      <JudulKata teks={tulisan.judul} />
       <p className="muted">Penanggung: {tulisan.penanggung.join(', ')}</p>
       {sampul && (
         // eslint-disable-next-line @next/next/no-img-element

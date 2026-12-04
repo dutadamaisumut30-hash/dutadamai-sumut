@@ -4,6 +4,7 @@ import { ambilRubrik } from '@/fitur/rubrik/layanan';
 import { ambilTulisanTerbit } from '@/fitur/publik/layanan';
 import { dbTunggal } from '@/lib/db/tunggal';
 import { urlDbWajib } from '@/lib/db/url';
+import { JudulKata } from '@/components/publik/JudulKata';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -18,7 +19,7 @@ export default async function HalamanRubrik({ params }: Props) {
 
   return (
     <section>
-      <h1>{rubrik.nama}</h1>
+      <JudulKata teks={rubrik.nama} />
       <p className="muted">{rubrik.deskripsi}</p>
       {daftar.length === 0 ? (
         <p className="muted">Belum ada tulisan di rubrik ini.</p>

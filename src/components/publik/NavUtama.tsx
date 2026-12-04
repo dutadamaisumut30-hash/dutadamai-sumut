@@ -4,93 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from './ThemeToggle';
-
-type Tautan = { href: string; label: string; ket?: string };
-type Kolom = { judul: string; items: Tautan[] };
-type Item = { id: string; label: string; href: string; kolom?: Kolom[] };
-
-const MENU: Item[] = [
-  { id: 'berita', label: 'Berita', href: '/' },
-  {
-    id: 'rubrik',
-    label: 'Rubrik',
-    href: '/rubrik',
-    kolom: [
-      {
-        judul: 'Rubrik',
-        items: [
-          { href: '/rubrik/cerita-sumut', label: 'Cerita Sumut' },
-          { href: '/rubrik/opini-pelajar', label: 'Opini Pelajar' },
-          { href: '/rubrik/profil-duta', label: 'Profil Duta' },
-        ],
-      },
-      {
-        judul: 'Lainnya',
-        items: [
-          { href: '/rubrik/tips-skill', label: 'Tips Skill' },
-          { href: '/rubrik/di-balik-layar', label: 'Di Balik Layar' },
-          { href: '/rubrik', label: 'Semua rubrik' },
-        ],
-      },
-      {
-        judul: 'Terbaru',
-        items: [
-          { href: '/', label: 'Berita terbaru' },
-          { href: '/cari', label: 'Cari tulisan' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'karya',
-    label: 'Karya Pelajar',
-    href: '/karya',
-    kolom: [
-      {
-        judul: 'Jelajahi',
-        items: [
-          { href: '/karya', label: 'Galeri karya', ket: 'Karya yang sudah terbit' },
-        ],
-      },
-      {
-        judul: 'Ikut berkarya',
-        items: [
-          { href: '/kirim-karya', label: 'Kirim karya', ket: 'Poster, tulisan, dan desain' },
-        ],
-      },
-    ],
-  },
-  { id: 'tim', label: 'Tim', href: '/tim' },
-  {
-    id: 'tentang',
-    label: 'Tentang',
-    href: '/tentang',
-    kolom: [
-      {
-        judul: 'Tentang kami',
-        items: [
-          { href: '/tentang', label: 'Tentang DutaDamai' },
-          { href: '/tim', label: 'Tim redaksi' },
-          { href: '/kontak', label: 'Kontak' },
-        ],
-      },
-      {
-        judul: 'Aturan',
-        items: [
-          { href: '/pedoman-komentar', label: 'Pedoman komentar' },
-          { href: '/kebijakan-privasi', label: 'Kebijakan privasi' },
-        ],
-      },
-      {
-        judul: 'Bantuan',
-        items: [
-          { href: '/kotak-saran', label: 'Kotak saran' },
-          { href: '/lapor', label: 'Lapor konten' },
-        ],
-      },
-    ],
-  },
-];
+import type { MenuItem } from '@/fitur/situs/konten';
 
 function aktif(path: string, href: string) {
   return href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
@@ -100,7 +14,8 @@ function tanggalHariIni() {
   return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 }
 
-export function NavUtama() {
+export function NavUtama({ menu }: { menu: MenuItem[] }) {
+  const MENU = menu.map((m, i) => ({ ...m, id: 'menu-' + i }));
   const path = usePathname();
   const [buka, setBuka] = useState<string | null>(null);
   const [laci, setLaci] = useState(false);
@@ -165,7 +80,7 @@ export function NavUtama() {
     tutupTimer.current = setTimeout(() => setBuka(null), 140);
   }
 
-  const panel = MENU.find((m) => m.id === buka && m.kolom);
+  const panel = MENU.find((m) => m.id === buka && m.kolom.length > 0);
 
   return (
     <>
@@ -189,7 +104,7 @@ export function NavUtama() {
           <div className="nav-tengah" ref={area} onMouseLeave={tutupHover} onMouseEnter={() => tutupTimer.current && clearTimeout(tutupTimer.current)}>
             <nav className="nav-baris" aria-label="Menu utama">
               {MENU.map((m) =>
-                m.kolom ? (
+                m.kolom.length > 0 ? (
                   <div key={m.id} className="nav-item" onMouseEnter={() => bukaHover(m.id)}>
                     <Link href={m.href} className={'nav-link' + (aktif(path, m.href) ? ' on' : '')} aria-current={aktif(path, m.href) ? 'page' : undefined}>
                       {m.label}
@@ -215,14 +130,14 @@ export function NavUtama() {
               )}
             </nav>
 
-            {panel && panel.kolom && (
+            {panel && (
               <div className="nav-panel" id={`panel-${panel.id}`} role="region" aria-label={`Submenu ${panel.label}`}>
                 <div className="wrap nav-panel-isi" style={{ gridTemplateColumns: `repeat(${panel.kolom.length}, 1fr)` }}>
                   {panel.kolom.map((k) => (
                     <div key={k.judul} className="nav-kol">
                       <p className="kicker">{k.judul}</p>
                       <ul>
-                        {k.items.map((it) => (
+                        {k.tautan.map((it) => (
                           <li key={it.href + it.label}>
                             <Link href={it.href}>{it.label}</Link>
                             {it.ket && <span className="muted">{it.ket}</span>}
@@ -263,7 +178,7 @@ export function NavUtama() {
       <div id="laci-mobile" className={'nav-laci' + (laci ? ' buka' : '')} aria-hidden={!laci} inert={!laci}>
         <nav aria-label="Menu mobile">
           {MENU.map((m, i) =>
-            m.kolom ? (
+            m.kolom.length > 0 ? (
               <div key={m.id} className="laci-grup" style={{ ['--i' as string]: i }}>
                 <button type="button" className="laci-judul" aria-expanded={akordeon === m.id} onClick={() => setAkordeon(akordeon === m.id ? null : m.id)}>
                   {m.label}
@@ -271,7 +186,7 @@ export function NavUtama() {
                 </button>
                 {akordeon === m.id && (
                   <div className="laci-sub">
-                    {m.kolom.flatMap((k) => k.items).filter((v, idx, arr) => arr.findIndex((x) => x.href === v.href) === idx).map((it) => (
+                    {m.kolom.flatMap((k) => k.tautan).filter((v, idx, arr) => arr.findIndex((x) => x.href === v.href) === idx).map((it) => (
                       <Link key={it.href} href={it.href}>{it.label}</Link>
                     ))}
                   </div>

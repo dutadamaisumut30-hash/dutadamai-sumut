@@ -5,6 +5,7 @@ import { catatAudit } from '@/lib/audit';
 import type { Peran } from '@/lib/izin';
 import { bolehAksi } from '@/lib/izin';
 import { cocokSignature, hapusBerkas, MIME_IZIN, simpanBerkas, UKURAN_MAKS } from '@/lib/penyimpanan';
+import { hapusMetadataGambar } from '@/lib/metadata-gambar';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = PgDatabase<any, any, any>;
@@ -38,12 +39,19 @@ export async function unggahBerkasTulisan(
     const [t] = await db.select({ id: tulisan.id }).from(tulisan).where(eq(tulisan.id, input.tulisanId));
     if (!t) return { ok: false, pesan: 'Tulisan tidak ditemukan.' };
 
-    const lokasi = await simpanBerkas(input.isi, input.mime);
+    // Gambar: buang EXIF/metadata (lokasi GPS, perangkat) dan pastikan gambarnya bisa dibaca. PDF disimpan apa adanya.
+    let isi = input.isi;
+    if (input.mime !== 'application/pdf') {
+      const bersih = hapusMetadataGambar(input.isi, input.mime);
+      if (!bersih) return { ok: false, pesan: 'Isi berkas tidak bisa dibaca. Pastikan gambarnya tidak rusak.' };
+      isi = bersih;
+    }
+    const lokasi = await simpanBerkas(isi, input.mime);
     await db.insert(berkas).values({
       tulisanId: input.tulisanId,
       namaAsli: input.nama.slice(0, 200),
       jenisMime: input.mime,
-      ukuran: input.isi.length,
+      ukuran: isi.length,
       lokasi,
       diunggahOleh: input.peran,
     });

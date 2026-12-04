@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ambilRubrik } from '@/fitur/rubrik/layanan';
 import { dbTunggal } from '@/lib/db/tunggal';
 import { urlDbWajib } from '@/lib/db/url';
+import { JudulKata } from '@/components/publik/JudulKata';
 
 export const metadata = { title: 'Rubrik' };
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ export default async function HalamanRubrikIndeks() {
   return (
     <section>
       <div className="kicker">Rubrik tetap</div>
-      <h1>Lima rubrik, satu redaksi</h1>
+      <JudulKata teks="Lima rubrik, satu redaksi" />
       <p className="muted">Setiap rubrik punya ciri sendiri dan tetap terlihat di menu.</p>
       <div className="grid3" style={{ marginTop: 20 }}>
         {daftar.map((r) => (

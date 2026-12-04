@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 const MENU = [
+  { href: '/redaksi/situs', judul: 'Isi situs', ket: 'Teks Tentang, Kontak, pedoman, privasi, menu, dan footer.', kode: 'IS' },
   { href: '/redaksi/tim', judul: 'Akun tim', ket: 'Anggota, peran, dan siapa yang tampil di halaman Tim.', kode: 'AT' },
   { href: '/redaksi', judul: 'Papan alur', ket: 'Lima status tulisan dari draf sampai terbit.', kode: 'PA' },
   { href: '/redaksi/karya-masuk', judul: 'Karya masuk', ket: 'Seleksi karya pelajar dan keputusan akhirnya.', kode: 'KM' },

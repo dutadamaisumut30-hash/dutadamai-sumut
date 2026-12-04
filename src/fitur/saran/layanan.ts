@@ -5,11 +5,12 @@ import { saran } from '@/lib/db/schema';
 import { enkripsiKontak } from '@/lib/kripto-kontak';
 import type { CekTurnstile } from '@/lib/turnstile';
 import { catatAudit } from '@/lib/audit';
+import { tanpaTag } from '@/lib/bersih-teks';
 
 export const skemaSaran = z.object({
   kategori: z.enum(['Saran konten', 'Masalah teknis', 'Ide kolaborasi']),
-  pesan: z.string().trim().min(10, 'Pesan minimal 10 karakter.').max(2000, 'Pesan maksimal 2000 karakter.'),
-  kontak: z.string().trim().max(120, 'Kontak maksimal 120 karakter.').optional().default(''),
+  pesan: tanpaTag(z.string().trim().min(10, 'Pesan minimal 10 karakter.').max(2000, 'Pesan maksimal 2000 karakter.')),
+  kontak: tanpaTag(z.string().trim().max(120, 'Kontak maksimal 120 karakter.').optional().default('')),
 });
 
 export type HasilSaran = { ok: true } | { ok: false; pesan: string };
