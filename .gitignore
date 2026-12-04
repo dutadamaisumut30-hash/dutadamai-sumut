@@ -21,3 +21,6 @@ cloudflared.exe
 
 # Skrip sekali pakai (bersih data uji keamanan), tidak perlu di repo
 scripts/hapus-uji-claude.ts
+
+# Daftar akun tim berisi email asli, jangan di-commit
+scripts/daftar-akun.json

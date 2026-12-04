@@ -1,0 +1,6 @@
+[
+  { "email": "editor@contoh.id", "nama": "Nama Editor", "peran": "editor" },
+  { "email": "dkv@contoh.id", "nama": "Nama DKV", "peran": "dkv" },
+  { "email": "blogger@contoh.id", "nama": "Nama Blogger", "peran": "blogger" },
+  { "email": "it@contoh.id", "nama": "Nama IT", "peran": "admin" }
+]
